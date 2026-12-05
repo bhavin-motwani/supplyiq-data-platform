@@ -8,7 +8,7 @@ SupplyIQ uses the Streamlit theme in [config.toml](../.streamlit/config.toml), n
 |---|---|
 | Business Intelligence | **Executive Overview** tracks order activity, GMV, average order value, freight and delivery. **Logistics Analytics** covers service, delay severity, freight, distance and fulfillment stages. **Seller & Product Analytics** ranks eligible sellers and shows category value, demand and Pareto concentration. **Customer Analytics** reports repeat activity, RFM, the retention matrix and satisfaction. **Payment Analytics** shows methods, installments, trends and reconciliation. |
 | Advanced Analytics | **Statistical Analysis** compares observed reviews for on-time and late deliveries and displays anomaly flags. **Predictive Analytics** evaluates the existing experimental classifier and seasonal-naive forecast against simple baselines. **Inventory Simulator** uses entered assumptions for safety stock, coverage, reorder point and optional EOQ. |
-| Platform | **Data Health** presents snapshot and warehouse validations, pipeline history, coverage and stored benchmarks. **AI Insights** generates a selected-period aggregate brief, with a built-in summary available without credentials. |
+| Platform | **Data Health** presents snapshot and warehouse validations, pipeline history, coverage and stored benchmarks. **AI & Automated Insights** summarizes the selected aggregate KPIs. Rule-based results carry the **Automated analytical insights** label. Successful nonempty external responses carry the **AI-generated insights** label. |
 
 The state and date filters apply to reports using purchase dates. The cohort heatmap uses the full eligible historical scope and explicitly labels it. Predictive Analytics evaluates the full active snapshot. Inventory Simulator uses its own scenario controls, and Data Health represents the full snapshot. Customer Analytics, Payment Analytics and historical shipment details require the reconciled PostgreSQL warehouse. The public synthetic profile exposes eight pages and aggregate-only downloads.
 
@@ -19,6 +19,8 @@ The state and date filters apply to reports using purchase dates. The cohort hea
 - Payment differences measure recorded payment minus item price and freight. The available source cannot establish whether a difference represents a refund, fraud, or a financial loss.
 - The classifier remains experimental. Its measured historical average precision of 0.03455 fell below the holdout prevalence of 0.03493 across 19,294 orders. Forecast errors compare the seven-day seasonal-naive baseline with last-day naive over the same one-step evaluation window.
 - Aggregate queries are cached for three minutes with bounded entries and keys that incorporate profile, connection identity, snapshot version, warehouse version when available, and filters. Report panels query aggregates or narrow datasets. Baselines evaluate on demand and are cached for up to an hour. Order CSVs can be prepared explicitly in local mode.
+
+Public mode always uses rule-based insights without credentials or external AI calls. Local mode offers optional external AI with `OPENAI_API_KEY` and `OPENAI_MODEL`. Missing configuration, empty output, or a request failure uses the built-in brief. External integration has yet to be live-tested.
 
 ## Actual application screenshots
 

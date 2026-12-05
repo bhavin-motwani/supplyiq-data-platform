@@ -68,3 +68,54 @@ def test_comparison_requires_complete_and_bounded_periods():
         date(2018, 2, 1), date(2018, 3, 31))
     assert dashboard_data.comparison_period((date(2018, 4, 2), date(2018, 5, 31)), bounds) is None
     assert dashboard_data.comparison_period((date(2017, 1, 1), date(2017, 1, 31)), bounds) is None
+
+
+@pytest.mark.parametrize(
+    'mode, external_result, expected_calls, expected_label',
+    [
+        ('public', 'unconfigured', 0, 'Automated analytical insights'),
+        ('public', 'configured', 0, 'Automated analytical insights'),
+        ('local', 'success', 1, 'AI-generated insights'),
+        ('local', 'blank', 1, 'Automated analytical insights'),
+        ('local', 'error', 1, 'Automated analytical insights'),
+    ],
+)
+def test_insights_label_reflects_output_source(
+    public_snapshot, monkeypatch, mode, external_result, expected_calls, expected_label
+):
+    from types import SimpleNamespace
+
+    import openai
+
+    monkeypatch.setenv('SUPPLYIQ_PROFILE', mode)
+    if mode == 'local':
+        monkeypatch.setenv('DATABASE_URL', f'sqlite:///{core.DEMO_DB}')
+    if external_result == 'unconfigured':
+        monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+        monkeypatch.delenv('OPENAI_MODEL', raising=False)
+    else:
+        monkeypatch.setenv('OPENAI_API_KEY', 'test-only')
+        monkeypatch.setenv('OPENAI_MODEL', 'test-model')
+
+    calls = []
+
+    def external_client(**kwargs):
+        calls.append(kwargs)
+        if external_result == 'error':
+            raise RuntimeError('Simulated provider failure')
+        output = 'External test brief' if external_result == 'success' else '  '
+        return SimpleNamespace(responses=SimpleNamespace(
+            create=lambda **kwargs: SimpleNamespace(output_text=output)
+        ))
+
+    monkeypatch.setattr(openai, 'OpenAI', external_client)
+    app = AppTest.from_file(core.ROOT / 'app.py', default_timeout=30).run()
+    app.sidebar.radio[0].set_value('Platform').run()
+    app.sidebar.radio[1].set_value('AI & Automated Insights').run()
+    next(button for button in app.button if button.label == 'Generate summary').click().run()
+
+    assert not app.exception
+    assert len(calls) == expected_calls
+    assert [heading.value for heading in app.subheader] == [expected_label]
+    expected_body = 'External test brief' if external_result == 'success' else '5,000 orders were recorded'
+    assert any(expected_body in item.value for item in app.markdown)

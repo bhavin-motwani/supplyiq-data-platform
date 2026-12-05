@@ -38,8 +38,13 @@ The warehouse was published to local PostgreSQL after validation in a restored c
 - Reuse the historical warehouse and standardized KPI policies. Bound query caches, retain explicit model evaluation, and verify aggregate-only public exports.
 - Capture the historical Executive Overview and Logistics Analytics in Chrome. Verify the historical row counts and test both profiles.
 
-Phase 3 advanced machine learning was intentionally skipped. The interactive AI copilot and public deployment remain deferred.
+## Intentionally skipped — Phases 3 and 5
+
+- **Phase 3 — Advanced machine learning.** Retain the existing experimental classifier and forecast baseline.
+- **Phase 5 — Conversational AI Copilot.** Retain automated KPI briefs and the existing optional external summary. Ollama integration is out of scope.
+
+Public deployment is the next phase.
 
 ## Version control preparation
 
-Record the verified historical model comparison, add source attribution, and include architecture and Chrome screenshots. Keep raw data, credentials and local artifacts outside Git before beginning Phase 5.
+Record the verified historical model comparison, add source attribution, and include architecture and Chrome screenshots. Keep raw data, credentials and local artifacts outside Git before public deployment.

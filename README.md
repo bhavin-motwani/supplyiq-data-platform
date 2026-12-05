@@ -10,7 +10,7 @@ SupplyIQ is a supply chain and logistics analytics platform built with PostgreSQ
 
 - **Business intelligence** covers executive KPIs, shipment lanes and service performance, seller and product rankings, customer retention and RFM segmentation, and payment reconciliation.
 - **Advanced analytics** includes delivery and satisfaction statistics, an experimental delay classifier, a seasonal-naive order forecast, and an inventory simulator with optional economic order quantity.
-- **Platform operations** include validation and ingestion history, benchmark results, optional aggregate AI summaries with a built-in fallback, and a FastAPI interface for readiness, KPIs, seller metrics, and inventory simulation.
+- **Platform operations** include validation and ingestion history, benchmark results, automated aggregate insights with optional external AI, and a FastAPI interface for readiness, KPIs, seller metrics, and inventory simulation.
 - **Data engineering** ingests all nine Olist files into PostgreSQL staging, builds five fact tables and seven dimensions, reconciles source and target counts and amounts, and publishes the warehouse in a transaction. The public demo uses a separate read-only synthetic database.
 
 ## Measured results
@@ -64,7 +64,7 @@ psql -X -d supplyiq -f sql/warehouse/analysis.sql
 python -m uvicorn api:app --port 8000
 ~~~
 
-See the [27 business analyses](docs/business-sql.md), [data dictionary](docs/data-dictionary.md), and [roadmap](docs/roadmap.md). The optional local AI summary uses `OPENAI_API_KEY` and `OPENAI_MODEL` and may incur API charges. The built-in summary works without credentials.
+See the [27 business analyses](docs/business-sql.md), [data dictionary](docs/data-dictionary.md), and [roadmap](docs/roadmap.md). **AI & Automated Insights** labels rule-based briefs **Automated analytical insights**. The public profile always uses this deterministic mode and requires no API keys or external AI services. Local users can opt into external AI by setting `OPENAI_API_KEY` and `OPENAI_MODEL`. A successful nonempty response is labeled **AI-generated insights**. External AI may incur API charges and has yet to be live-tested.
 
 ## Tests
 

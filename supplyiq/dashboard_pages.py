@@ -546,8 +546,8 @@ def insights(ws):
     simple_cards(('Orders', number(metrics['orders'])), ('GMV', money(metrics['gmv'], 0)),
                  ('On-time delivery', number(metrics['on_time_pct'], 1, '%')))
     available = bool(not ws.public and os.getenv('OPENAI_API_KEY') and os.getenv('OPENAI_MODEL'))
-    st.caption('Configured AI uses filtered aggregate metrics.' if available else
-               'A built-in summary is available for the selected data.')
+    st.caption('Optional external AI uses selected aggregate metrics.' if available else
+               'SupplyIQ summarizes the selected metrics using built-in rules.')
     if st.button('Generate summary', type='primary'):
         fallback = (
             f"{number(metrics['orders'])} orders were recorded in the selected period, with "
@@ -559,15 +559,19 @@ def insights(ws):
             "No deliveries with known outcomes were available for this selection."
         )
         output = fallback
+        heading = 'Automated analytical insights'
         if available:
             try:
                 from openai import OpenAI
                 result = OpenAI(timeout=15, max_retries=0).responses.create(
                     model=os.environ['OPENAI_MODEL'],
                     input='Summarize these filtered aggregate metrics. Avoid causal claims and omit unprovided facts: '+json.dumps(metrics))
-                output = result.output_text or fallback
+                generated = (result.output_text or '').strip()
+                if generated:
+                    output = generated
+                    heading = 'AI-generated insights'
             except Exception:
                 st.warning('AI summary unavailable. The built-in summary is shown.')
         with st.container(border=True):
-            st.subheader('Selected-period brief')
+            st.subheader(heading)
             st.write(output)

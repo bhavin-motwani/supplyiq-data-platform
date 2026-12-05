@@ -13,7 +13,7 @@ SECTIONS = {
     'Business Intelligence': ('Executive Overview', 'Logistics Analytics', 'Seller & Product Analytics',
                               'Customer Analytics', 'Payment Analytics'),
     'Advanced Analytics': ('Statistical Analysis', 'Predictive Analytics', 'Inventory Simulator'),
-    'Platform': ('Data Health', 'AI Insights'),
+    'Platform': ('Data Health', 'AI & Automated Insights'),
 }
 REPORTS = {
     'Executive Overview': (pages.executive, 'Monitor order activity, merchandise value and delivery performance.'),
@@ -25,7 +25,7 @@ REPORTS = {
     'Predictive Analytics': (pages.predictions, 'Evaluate historical delay classification and order-volume forecast baselines.'),
     'Inventory Simulator': (pages.simulator, 'Test reorder decisions under your own demand, lead-time and cost assumptions.'),
     'Data Health': (pages.health, 'Inspect source coverage, data quality checks and pipeline execution history.'),
-    'AI Insights': (pages.insights, 'Generate a concise brief from the selected business KPIs.'),
+    'AI & Automated Insights': (pages.insights, 'Generate a concise brief from the selected business KPIs.'),
 }
 UNFILTERED = {'Predictive Analytics', 'Inventory Simulator', 'Data Health'}
 WAREHOUSE_PAGES = {'Customer Analytics', 'Payment Analytics'}
