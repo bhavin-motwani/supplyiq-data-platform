@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+  db:
+    profiles:
+      - postgres
+    image: postgres:16
+    environment:
+      POSTGRES_USER: supplyiq
+      POSTGRES_PASSWORD: ${SUPPLYIQ_COMPOSE_PASSWORD:-}
+      POSTGRES_DB: supplyiq
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplyiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:

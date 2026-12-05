@@ -1,0 +1,14 @@
+.venv
+.git
+.env
+**/__pycache__
+data/raw
+*.db
+.streamlit/secrets.toml
+
+data/backups
+*.dump
+*.sqlite*
+**/*.db
+**/*.db-*
+**/*.sqlite*
