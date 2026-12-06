@@ -28,7 +28,7 @@ def database(request, tmp_path, monkeypatch):
     if not parsed.database or not parsed.database.startswith('supplyiq_demo_test'):
         pytest.fail('PostgreSQL test database name must start with supplyiq_demo_test')
     admin = create_engine(parsed, hide_parameters=True)
-    schema = 'phase1_' + uuid4().hex
+    schema = 'snapshot_test_' + uuid4().hex
     with admin.begin() as connection:
         connection.execute(text(f'CREATE SCHEMA {schema}'))
     target = parsed.update_query_dict({'options': f'-csearch_path={schema}'}).render_as_string(hide_password=False)

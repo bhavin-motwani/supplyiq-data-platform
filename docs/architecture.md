@@ -14,18 +14,18 @@ CSV files or the deterministic fixture → source validation → transactional s
 
 The importer reconciles raw and normalized counts, checks relationships and timestamps, and verifies published table counts, item totals, and order-view grain. PostgreSQL uses a transaction-scoped advisory lock and SQLite uses an immediate writer transaction to serialize snapshot publication. Failed publication rolls back both DDL and data. Failed attempts are recorded in a separate transaction after rollback. A failed connection or protected-target refusal cannot be recorded in the target without making a write to it. Future versions can add independent audit storage and retained snapshot versions.
 
-Application queries use a pooled connection by URL. Normal file-backed SQLite reads use read-only mode. PostgreSQL application queries use read-only transactions. The public profile uses a fixed, read-only synthetic SQLite snapshot and no external AI calls. Keep history, demo databases, dump files, and raw sources outside hosted artifacts.
+Application queries use a pooled connection by URL. Normal file-backed SQLite reads use read-only mode. PostgreSQL application queries use read-only transactions. The dashboard defaults to the public profile. It reads the synthetic SQLite snapshot in read-only mode and generates it once per process in a temporary directory when the local demo file is absent. The public profile makes no external AI calls. Keep history, demo databases, dump files, and raw sources outside hosted artifacts.
 
 ## Model scope
 
 The delay model is evaluated chronologically on delivered orders with known labels using region, order item value, freight charged and item count. The forecast is a seasonal-naive order-count baseline. Inventory inputs are scenario assumptions. See [KPI definitions](kpis.md) for the scope of reported aggregates.
 
-## Phase 2 dimensional warehouse
+## Dimensional warehouse
 
-The explicit PostgreSQL warehouse loader streams nine typed sources into `staging` and builds fact and dimension snapshots in `analytics`. Warehouse facts preserve order, item, payment, review and fulfillment grains. The order metrics view aggregates payments and items independently before joining. The public and SQLite app paths continue to use the Phase 1 analytical snapshot.
+The explicit PostgreSQL warehouse loader streams nine typed sources into `staging` and builds fact and dimension snapshots in `analytics`. Warehouse facts preserve order, item, payment, review and fulfillment grains. The order metrics view aggregates payments and items independently before joining. The public and SQLite app paths continue to use the order-grain analytical snapshot.
 
-The warehouse compares its order metrics to the existing Phase 1 historical snapshot before publication. The local dashboard uses this verified warehouse version to extend logistics, customer and payment analytics. See the [warehouse schema](warehouse-schema.md) and [data dictionary](data-dictionary.md).
+The warehouse compares its order metrics to the existing historical application snapshot before publication. The local dashboard uses this verified warehouse version to extend logistics, customer and payment analytics. See the [warehouse schema](warehouse-schema.md) and [data dictionary](data-dictionary.md).
 
-## Phase 4 dashboard presentation
+## Dashboard presentation
 
 `app.py` coordinates profile-aware navigation and shared filters. `dashboard_data.py` defines scoped, parameterized datasets and bounded caches. `dashboard_pages.py` organizes reports, and `dashboard_ui.py` supplies visual primitives. The cache keys separate database/profile identities and incorporate the latest successful snapshot versions. State and purchase-date filters are passed as bound parameters. Full-frame model evaluation runs only by request. Public mode cannot reach PostgreSQL warehouse tables and only offers aggregate downloads. See the [dashboard guide and screenshots](dashboard.md).

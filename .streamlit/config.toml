@@ -17,3 +17,7 @@ borderColor = "#41607C"
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false

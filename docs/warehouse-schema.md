@@ -1,6 +1,6 @@
 # PostgreSQL warehouse schema
 
-SupplyIQ keeps the Phase 1 application tables and views in `public`. The warehouse owns two separate namespaces. `staging` has nine typed, full-source tables loaded by PostgreSQL `COPY`. `analytics` has the dimensions, facts, reporting views, and refresh metadata. One transaction serializes a refresh with the Phase 1 loader, validates staging and published data, and publishes a complete snapshot. Failed refreshes roll back. The audit records the attempted stage in a separate transaction.
+SupplyIQ keeps the application snapshot tables and views in `public`. The warehouse owns two separate namespaces. `staging` has nine typed, full-source tables loaded by PostgreSQL `COPY`. `analytics` has the dimensions, facts, reporting views, and refresh metadata. One transaction serializes a refresh with the application snapshot loader, validates staging and published data, and publishes a complete snapshot. Failed refreshes roll back. The audit records the attempted stage in a separate transaction.
 
 ## Fact and dimension relationships
 
@@ -39,6 +39,6 @@ Facts reuse stable Olist business keys to make reconciliation traceable. The ord
 
 ## Validation and access
 
-`warehouse_quality` records source-to-staging counts, source fingerprints, fact and dimension counts, valid source timestamp ranges and ZIPs, cent precision, order and seller-order grains, and independent item, freight, and payment sums. Unknown geography coverage is informational. Where the Phase 1 app snapshot is present, the refresh also compares each order's status, region, purchase day, eligible GMV, eligible freight, and delivery outcome, plus key membership. Streamlit exposes warehouse analytics only when the last successful build agrees with the active Phase 1 snapshot version.
+`warehouse_quality` records source-to-staging counts, source fingerprints, fact and dimension counts, valid source timestamp ranges and ZIPs, cent precision, order and seller-order grains, and independent item, freight, and payment sums. Unknown geography coverage is informational. Where the application snapshot is present, the refresh also compares each order's status, region, purchase day, eligible GMV, eligible freight, and delivery outcome, plus key membership. Streamlit exposes warehouse analytics only when the last successful build agrees with the active application snapshot version.
 
 Keep staging and base facts private. Reporting pages use aggregated SQL outputs and omit shopper IDs and comment text. The public profile cannot load or read this PostgreSQL warehouse.

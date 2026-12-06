@@ -1,6 +1,6 @@
 # PostgreSQL warehouse optimization benchmark
 
-Measured on local Homebrew PostgreSQL 16.16 using the isolated `supplyiq_warehouse_phase2` database with all nine Olist sources. The tested facts contain 99,441 orders, 112,650 items, and 103,886 payments. Primary keys, uniqueness constraints, and their indexes remain in both runs. The benchmark temporarily removes only the four secondary indexes, then recreates those indexes. The transaction is rolled back after measurement. Warehouse ingestion analyzes the tables after loading.
+Measured on local Homebrew PostgreSQL 16.16 using an isolated benchmark database with all nine Olist sources. The tested facts contain 99,441 orders, 112,650 items, and 103,886 payments. Primary keys, uniqueness constraints, and their indexes remain in both runs. The benchmark temporarily removes only the four secondary indexes, then recreates those indexes. The transaction is rolled back after measurement. Warehouse ingestion analyzes the tables after loading.
 
 Each case uses `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`, two warm-up executions per configuration, and the median of seven subsequent execution times. Buffer figures are hit-plus-read blocks from the last measured plan. They count accesses and can include repeated access to a page. Setup, index build time, server-to-client result transfer, and concurrent sessions are outside the timings.
 

@@ -3,15 +3,12 @@ from datetime import timedelta
 from functools import lru_cache
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
 import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.pipeline import make_pipeline
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, precision_score, recall_score, f1_score
 from scipy.stats import norm, mannwhitneyu
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO_DB = ROOT / 'data' / 'demo.db'
 DEMO_URL = f'sqlite:///{DEMO_DB}'
 HISTORICAL_URL = f'sqlite:///{ROOT / "data" / "supplyiq.db"}'
+_PUBLIC_INIT_LOCK = Lock()
 
 
 def profile():
@@ -33,12 +31,36 @@ def _engine(url):
     return create_engine(url, pool_pre_ping=True, hide_parameters=True)
 
 
+@lru_cache(maxsize=1)
+def _temporary_public_snapshot():
+    """Build the deterministic fixture once per process in a private directory."""
+    directory = TemporaryDirectory(prefix='supplyiq-public-')
+    snapshot = Path(directory.name) / 'demo.db'
+    writer = create_engine(f'sqlite:///{snapshot}', hide_parameters=True)
+    try:
+        _load_snapshot(writer, path=None, demo=True)
+    except Exception:
+        writer.dispose()
+        directory.cleanup()
+        raise
+    writer.dispose()
+    return directory
+
+
+def _public_engine():
+    snapshot = DEMO_DB
+    if not snapshot.is_file():
+        with _PUBLIC_INIT_LOCK:
+            snapshot = Path(_temporary_public_snapshot().name) / 'demo.db'
+    return _engine(f'sqlite:///{snapshot.resolve().as_uri()}?mode=ro&uri=true')
+
+
 def engine(target=None):
     mode = profile()
     if mode == 'public':
         if target is not None:
             raise ValueError('The public profile uses a fixed read-only database')
-        return _engine(f'sqlite:///file:{DEMO_DB.as_posix()}?mode=ro&uri=true')
+        return _public_engine()
     if target is None:
         target = (os.getenv('SUPPLYIQ_DEMO_DATABASE_URL', DEMO_URL) if mode == 'demo'
                   else os.getenv('DATABASE_URL', HISTORICAL_URL))
@@ -174,10 +196,13 @@ def load(path=None, *, demo=False, target=None):
         _guard_demo_target(target)
     elif target is None and profile() == 'demo':
         raise ValueError('Select the local profile or an explicit historical target')
+    return _load_snapshot(engine(target), path, demo)
+
+
+def _load_snapshot(database, path, demo):
     source = 'synthetic demo' if demo else 'historical Olist'
     started = pd.Timestamp.now(tz='UTC').isoformat()
     start = time.monotonic()
-    database = engine(target)
     stage = 'target verification'
     try:
         with database.begin() as connection:
@@ -289,6 +314,12 @@ def kpis(o):
 
 
 def delay_model(o):
+    from sklearn.compose import ColumnTransformer
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    from sklearn.pipeline import make_pipeline
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import average_precision_score, precision_score, recall_score, f1_score
+
     d=o[(o.status=='delivered') & o.late.notna()].sort_values('purchase_date').copy()
     features=['region','gmv','freight','item_count']; d=d.dropna(subset=features)
     cut=int(len(d)*.8); train,test=d.iloc[:cut],d.iloc[cut:]

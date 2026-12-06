@@ -1,6 +1,7 @@
 """SupplyIQ Streamlit entry point and shared navigation."""
 
 import logging
+import os
 
 from sqlalchemy.exc import SQLAlchemyError
 import streamlit as st
@@ -31,6 +32,8 @@ UNFILTERED = {'Predictive Analytics', 'Inventory Simulator', 'Data Health'}
 WAREHOUSE_PAGES = {'Customer Analytics', 'Payment Analytics'}
 
 st.set_page_config(page_title='SupplyIQ | Supply Chain Intelligence', layout='wide')
+# Community Cloud can start app.py directly with an empty secrets configuration.
+os.environ.setdefault('SUPPLYIQ_PROFILE', 'public')
 
 try:
     token, sources, regions, bounds, loaded_at, warehouse = data.snapshot()
