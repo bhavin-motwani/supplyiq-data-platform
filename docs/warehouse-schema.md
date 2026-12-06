@@ -42,3 +42,20 @@ Facts reuse stable Olist business keys to make reconciliation traceable. The ord
 `warehouse_quality` records source-to-staging counts, source fingerprints, fact and dimension counts, valid source timestamp ranges and ZIPs, cent precision, order and seller-order grains, and independent item, freight, and payment sums. Unknown geography coverage is informational. Where the application snapshot is present, the refresh also compares each order's status, region, purchase day, eligible GMV, eligible freight, and delivery outcome, plus key membership. Streamlit exposes warehouse analytics only when the last successful build agrees with the active application snapshot version.
 
 Keep staging and base facts private. Reporting pages use aggregated SQL outputs and omit shopper IDs and comment text. The public profile cannot load or read this PostgreSQL warehouse.
+
+## Local PostgreSQL backup and restore
+
+The original PostgreSQL snapshot retained 99,441 orders and 112,650 items with all seven original checks passing after warehouse publication. A full Olist reload in a separate restored database passed all 13 expanded checks.
+
+Run with a PostgreSQL 16 client and local socket authentication where configured. Before reloading historical data, write a private-format dump into an ignored directory and restore to a new scratch database.
+
+```bash
+umask 077
+mkdir -p data/backups
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+pg_dump -Fc -d supplyiq -f "data/backups/supplyiq-${stamp}.dump"
+createdb "supplyiq_restore_${stamp}"
+pg_restore --exit-on-error -d "supplyiq_restore_${stamp}" "data/backups/supplyiq-${stamp}.dump"
+psql -X -d "supplyiq_restore_${stamp}" -v ON_ERROR_STOP=1 -c \
+  'SELECT (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM order_items) AS items;'
+```

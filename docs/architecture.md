@@ -1,6 +1,18 @@
 # Architecture
 
-CSV files or the deterministic fixture → source validation → transactional snapshot in SQLite or PostgreSQL → order-grain metrics → Streamlit and optional FastAPI.
+```mermaid
+flowchart LR
+    CSV["Nine local Olist CSVs"] --> STG["PostgreSQL typed staging"]
+    STG --> VALID["Validation and reconciliation"]
+    VALID --> WH["Five facts + seven dimensions"]
+    WH --> SQL["27 SQL analyses and reporting views"]
+    SQL --> LOCAL["Local Streamlit historical dashboard"]
+    CSV --> KPI["Validated order-grain snapshot and shared KPI rules"]
+    KPI --> LOCAL
+    KPI --> API["Optional local FastAPI"]
+    FIX["Committed synthetic generator"] --> TEMP["Temporary read-only SQLite snapshot"]
+    TEMP --> PUBLIC["Public Streamlit dashboard"]
+```
 
 ## Data grains
 
@@ -12,9 +24,9 @@ CSV files or the deterministic fixture → source validation → transactional s
 
 ## Snapshot safety
 
-The importer reconciles raw and normalized counts, checks relationships and timestamps, and verifies published table counts, item totals, and order-view grain. PostgreSQL uses a transaction-scoped advisory lock and SQLite uses an immediate writer transaction to serialize snapshot publication. Failed publication rolls back both DDL and data. Failed attempts are recorded in a separate transaction after rollback. A failed connection or protected-target refusal cannot be recorded in the target without making a write to it. Future versions can add independent audit storage and retained snapshot versions.
+The importer reconciles raw and normalized counts, checks relationships and timestamps, and verifies published table counts, item totals, and order-view grain. PostgreSQL uses a transaction-scoped advisory lock and SQLite uses an immediate writer transaction to serialize snapshot publication. Failed publication rolls back both DDL and data. Failed attempts are recorded in a separate transaction after rollback. A failed connection or protected-target refusal cannot be recorded in the target without making a write to it.
 
-Application queries use a pooled connection by URL. Normal file-backed SQLite reads use read-only mode. PostgreSQL application queries use read-only transactions. The dashboard defaults to the public profile. It reads the synthetic SQLite snapshot in read-only mode and generates it once per process in a temporary directory when the local demo file is absent. The public profile makes no external AI calls. Keep history, demo databases, dump files, and raw sources outside hosted artifacts.
+Application queries use a pooled connection by URL. Normal file-backed SQLite reads use read-only mode. PostgreSQL application queries use read-only transactions. The dashboard defaults to the public profile. It reads the synthetic SQLite snapshot in read-only mode and generates it once per process in a temporary directory when the local demo file is absent. Keep history, demo databases, dump files, and raw sources outside hosted artifacts.
 
 ## Model scope
 

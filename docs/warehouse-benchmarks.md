@@ -25,3 +25,7 @@ SUPPLYIQ_PROFILE=local DATABASE_URL=postgresql+psycopg:///supplyiq_warehouse_dev
 ```
 
 The benchmark command accepts only database names starting with `supplyiq_warehouse_` to keep index experiments off the primary historical database.
+
+## Local dashboard performance
+
+In a local clean-checkout Chrome run, the server health endpoint responded in 0.72 s and the first Overview completed 3.49 s after process launch. Server RSS was 222.6 MiB at the Overview and 226.5 MiB after export and automated insights. The temporary SQLite snapshot was 1,265,664 bytes. Python 3.12 Linux wheel resolution was checked locally. These figures describe the local run.

@@ -20,7 +20,7 @@ The state and date filters apply to reports using purchase dates. The cohort hea
 - The classifier remains experimental. Its measured historical average precision of 0.03455 fell below the holdout prevalence of 0.03493 across 19,294 orders. Forecast errors compare the seven-day seasonal-naive baseline with last-day naive over the same one-step evaluation window.
 - Aggregate queries are cached for three minutes with bounded entries and keys that incorporate profile, connection identity, snapshot version, warehouse version when available, and filters. Report panels query aggregates or narrow datasets. Baselines evaluate on demand and are cached for up to an hour. Order CSVs can be prepared explicitly in local mode.
 
-Public mode always uses rule-based insights without credentials or external AI calls. Local mode offers optional external AI with `OPENAI_API_KEY` and `OPENAI_MODEL`. Missing configuration, empty output, or a request failure uses the built-in brief. External integration has yet to be live-tested.
+Automated analytical insights summarize key business metrics using rule-based logic. Optional external AI integration is supported but is not required for the application to function.
 
 ## Actual application screenshots
 

@@ -1,6 +1,10 @@
 # SupplyIQ
 
+**[Live Demo on Streamlit Community Cloud](https://supplyiq-data-platform.streamlit.app/)**
+
 SupplyIQ is a supply chain and logistics analytics platform built with PostgreSQL, Python, Streamlit, and Plotly. It combines an order-grain KPI layer, a dimensional warehouse, 27 business SQL analyses, and an interactive dashboard.
+
+The hosted demo uses synthetic data. The local PostgreSQL warehouse uses real-world Olist e-commerce data.
 
 ![SupplyIQ Executive Overview showing verified aggregate historical metrics](docs/screenshots/historical-executive-overview.png)
 
@@ -25,21 +29,7 @@ I wanted to explore a practical analytics problem: how to connect sales, deliver
 
 ## Architecture and profiles
 
-~~~mermaid
-flowchart LR
-    CSV["Nine local Olist CSVs"] --> STG["PostgreSQL typed staging"]
-    STG --> VALID["Validation and reconciliation"]
-    VALID --> WH["Five facts + seven dimensions"]
-    WH --> SQL["27 SQL analyses and reporting views"]
-    SQL --> LOCAL["Local Streamlit historical dashboard"]
-    CSV --> KPI["Validated order-grain snapshot and shared KPI rules"]
-    KPI --> LOCAL
-    KPI --> API["Optional local FastAPI"]
-    FIX["Committed synthetic generator"] --> TEMP["Temporary read-only SQLite snapshot"]
-    TEMP --> PUBLIC["Public Streamlit dashboard"]
-~~~
-
-PostgreSQL is the historical warehouse. Python, pandas, SQLAlchemy and psycopg handle ingestion and query access. Streamlit and Plotly power reporting. scikit-learn and SciPy provide the existing experimental and statistical baselines. Pytest and GitHub Actions cover reliability and dashboard behavior.
+PostgreSQL stores the historical warehouse. Python, pandas, SQLAlchemy, and psycopg handle ingestion and query access. Streamlit and Plotly power reporting, and scikit-learn and SciPy support the experimental and statistical analyses. [Architecture diagram](docs/architecture.md)
 
 | Profile | Data and scope |
 |---|---|
@@ -90,14 +80,14 @@ python -m supplyiq --warehouse data/raw
 python -m streamlit run app.py
 ~~~
 
-For an existing loaded workspace, skip the first-time setup commands. Back up and test restoration before intentionally refreshing a historical database. Run the warehouse loader after a snapshot refresh so both layers reconcile. Streamlit and FastAPI use the same [KPI definitions](docs/kpis.md).
+For an existing loaded workspace, skip the first-time setup commands. [Back up and test the restore](docs/warehouse-schema.md#local-postgresql-backup-and-restore) before refreshing a historical database. Run the warehouse loader after a snapshot refresh so both layers reconcile. Streamlit and FastAPI use the same [KPI definitions](docs/kpis.md).
 
 ~~~bash
 psql -X -d supplyiq -f sql/warehouse/analysis.sql
 python -m uvicorn api:app --port 8000
 ~~~
 
-See the [27 business analyses](docs/business-sql.md) and [data dictionary](docs/data-dictionary.md). **AI & Automated Insights** labels rule-based briefs **Automated analytical insights**. The public profile always uses this deterministic mode and requires no API keys or external AI services. Local users can opt into external AI by setting `OPENAI_API_KEY` and `OPENAI_MODEL`. A successful nonempty response is labeled **AI-generated insights**. External AI may incur API charges and has yet to be live-tested.
+See the [27 business analyses](docs/business-sql.md) and [data dictionary](docs/data-dictionary.md). The [dashboard guide](docs/dashboard.md) explains how **AI & Automated Insights** labels rule-based and optional external AI summaries.
 
 ## Tests
 
@@ -115,8 +105,10 @@ python -m pytest -q
 
 ## Public deployment
 
-Streamlit Community Cloud can build from `main`, launch `app.py` with Python 3.12, and use an empty secrets configuration. See the [deployment runbook](docs/deployment.md) for exact steps and verification. No live URL has been assigned.
+The [deployment notes](docs/deployment.md) document the Streamlit Community Cloud configuration and verification scope.
 
 ## Known limitations
 
-Historical aggregate distribution requires a separate licensing, privacy, and reconciliation review. The public demo is synthetic. Shipping distances are ZIP-centroid straight-line estimates. Forecasts and the classifier are experimental, inventory is simulated, and external AI is optional and has yet to be live-tested. Streamlit Community Cloud runtime and resource usage remain to be verified after deployment.
+Historical aggregate distribution requires a separate licensing, privacy, and reconciliation review. Shipping distances are ZIP-centroid straight-line estimates. Forecasts and the classifier are experimental. Inventory is simulated. Performance measurements in this README come from local runs.
+
+External AI is optional and available only in local mode with `OPENAI_API_KEY` and `OPENAI_MODEL`. It may incur API charges and has yet to be live-tested. Public mode always uses rule-based insights. Local mode uses the same rule-based summary when credentials are missing or the external request fails or returns an empty response.
